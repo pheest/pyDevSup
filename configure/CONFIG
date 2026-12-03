@@ -13,6 +13,11 @@ ifdef T_A
 -include $(TOP)/configure/RELEASE.$(EPICS_HOST_ARCH).$(T_A)
 endif
 
+BASE_INSTALL=NO
+ifneq ($(INSTALL_LOCATION), $(TOP))
+BASE_INSTALL=YES
+endif
+
 CONFIG = $(RULES)/configure
 include $(CONFIG)/CONFIG
 
@@ -25,5 +30,11 @@ include $(TOP)/configure/CONFIG_SITE
 ifdef T_A
  -include $(TOP)/configure/CONFIG_SITE.Common.$(T_A)
  -include $(TOP)/configure/CONFIG_SITE.$(EPICS_HOST_ARCH).$(T_A)
+endif
+
+ifeq ($(BASE_INSTALL), YES)
+ifneq (,$(wildcard $(INSTALL_LOCATION)/cfg/os/CONFIG_PY.Common.$(T_A)))
+-include $(INSTALL_LOCATION)/cfg/CONFIG_PY
+endif
 endif
 

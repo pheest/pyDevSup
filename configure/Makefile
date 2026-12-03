@@ -2,6 +2,14 @@ TOP=..
 
 include $(TOP)/configure/CONFIG
 
+ifeq ($(STATIC_BUILD),YES)
+$(error Use of static build is not an option for pyDevSup)
+endif
+
+ifeq ($(T_A),windows-x64-static)
+$(error Use of static build is not an option for pyDevSup)
+endif
+
 PYTHON ?= python$(PY_VER)
 
 TARGETS = $(CONFIG_TARGETS)
