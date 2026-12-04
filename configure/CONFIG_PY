@@ -8,6 +8,8 @@ ifneq (,$(wildcard $(TOP_PATH)/devsupApp/src/devsup/ptable.py ))
 CONFIGURE_PATH=$(TOP_PATH)/configure/
 endif
 
+$(warning THIS_PATH=$(THIS_PATH) TOP_PATH=$(TOP_PATH) CONFIGURE_PATH=$(CONFIGURE_PATH))
+
 ifneq ($(THIS_PATH), $(CONFIGURE_PATH))
 # This script should not be used in the pyDevSup/configure folder
 # because it requires CONFIG_PY.Common.$(T_A) - which is being created.
