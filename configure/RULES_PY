@@ -4,7 +4,7 @@ THIS_PATH=$(dir $(CURDIR))
 TOP_PATH=$(realpath $(TOP))
 ifneq (,$(wildcard $(TOP_PATH)/devsupApp/src/devsup/ptable.py ))
 # Test whether we are building the pyDevSup module itself, or a dependancy.
-# It is unlikely that some other module would have a ptable.py in this path.
+# It is very improbable that some other module would have a ptable.py in this path.
 CONFIGURE_PATH=$(TOP_PATH)/configure/
 endif
 
