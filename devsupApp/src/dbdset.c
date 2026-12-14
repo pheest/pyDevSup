@@ -73,7 +73,15 @@ static long parse_link(dbCommon *prec, const char* src)
     ret = PyObject_GetAttrString(priv->support, "not_raw");
     if(!ret) {
         PyErr_Clear();
+        /* 'raw' is the deprecated name for 'not_raw', warn users if used */
         ret = PyObject_GetAttrString(priv->support, "raw");
+        if(ret && PyErr_WarnFormat(PyExc_FutureWarning, 1,
+                    "%s: device support attribute 'raw' is deprecated, use 'not_raw'",
+                    Py_TYPE(priv->support)->tp_name)) {
+            /* a warnings filter turned this into an exception */
+            Py_DECREF(ret);
+            return -1;
+        }
     }
     if(!ret) {
         PyErr_Clear();
