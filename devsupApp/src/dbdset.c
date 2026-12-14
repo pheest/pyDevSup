@@ -365,9 +365,7 @@ static long process_record(dbCommon *prec)
 
 static long process_record_out(dbCommon *prec)
 {
-    pyDevice *priv = prec->dpvt;
-    long ret = process_record(prec);
-    return ret;
+    return process_record(prec);
 }
 
 static long process_record_in(dbCommon *prec)
