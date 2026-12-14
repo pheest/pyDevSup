@@ -204,7 +204,8 @@ static long init_record_out(dbCommon *prec)
 {
     pyDevice *priv = prec->dpvt;
     if(priv && priv->not_raw)
-        /* This means sucessful read but do not process to clear UDF */
+        /* The Python support owns VAL: tell record support not to
+         * initialize VAL from RVAL */
         return 2;
     return 0;
 }
@@ -373,7 +374,9 @@ static long process_record_in(dbCommon *prec)
     pyDevice *priv = prec->dpvt;
     long ret = process_record(prec);
     if(ret==0 && priv && priv->not_raw) {
-        /* This means sucessful read but do not process to clear UDF */
+        /* The Python support wrote VAL: tell record support not to
+         * convert RVAL to VAL.  Some record types (eg. bi, mbbi) only
+         * clear UDF during that conversion. */
         ret = 2;
     }
     return ret;
