@@ -1,4 +1,6 @@
 
+import contextlib
+import io
 import os
 import unittest
 import tempfile
@@ -517,7 +519,11 @@ class TestPTableUDF(IOCHelper):
 
     def test_failed_write_stays_udf(self):
         # Writing a str to a longin raises, so UDF must not be cleared.
-        getRecord('ptudf:bad').scan(sync=True)
+        # The exception is expected: capture the traceback so it isn't
+        # printed in the test output, and check that it was reported.
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            getRecord('ptudf:bad').scan(sync=True)
+        self.assertIn('TypeError', err.getvalue())
         self.assertUDF('ptudf:bad', 1, _dbapi.INVALID_ALARM)
 
     def test_output_never_set_stays_udf(self):
