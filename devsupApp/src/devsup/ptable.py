@@ -258,7 +258,8 @@ class _ParamSupGet(_ParamSupBase):
                 self.vfld.putarraylen(len(value))
             # Clear UDF only after the value was written successfully.
             # Some record types only clear UDF themselves when RVAL is converted.
-            self.udf.putval(0)
+            if self.udf.getval():
+                self.udf.putval(0)
             rec.setSevr(alarm, stat, amsg)
         else:
             # undefined value
