@@ -7,6 +7,7 @@
 
 #include <epicsVersion.h>
 #include <epicsThread.h>
+#include <epicsStdio.h>
 #include <assert.h>
 #include <dbCommon.h>
 #include <dbStaticLib.h>
@@ -457,7 +458,7 @@ static long python_asub(aSubRecord* prec)
         pystate = PyGILState_Ensure();
 
     if(priv->support && process_common((dbCommon*)prec)) {
-        fprintf(stderr, "%s: Exception in process_record\n", prec->name);
+        fprintf(stderr, "%s: Exception in python_asub\n", prec->name);
         PyErr_Print();
         PyErr_Clear();
         (void)recGblSetSevr(prec, INVALID_ALARM, READ_ALARM);
