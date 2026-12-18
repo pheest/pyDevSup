@@ -514,23 +514,38 @@ class TestPTableUDF(IOCHelper):
                 self.assertEqual(rec.VAL, 1)
 
     def test_none_value_stays_udf(self):
-        getRecord('ptudf:none').scan(sync=True)
+        self.assertEqual(getRecord('ptudf:none').scan(sync=True), 2)
         self.assertUDF('ptudf:none', 1, _dbapi.INVALID_ALARM, _dbapi.UDF_ALARM)
 
     def test_failed_write_stays_udf(self):
         # Writing a str to a longin raises, so UDF must not be cleared.
         # The exception is expected: capture the traceback so it isn't
         # printed in the test output, and check that it was reported.
+        BAD = getRecord('ptudf:bad')
         with contextlib.redirect_stderr(io.StringIO()) as err:
-            getRecord('ptudf:bad').scan(sync=True)
-        self.assertIn('TypeError', err.getvalue())
-        self.assertUDF('ptudf:bad', 1, _dbapi.INVALID_ALARM)
+            self.assertEqual(BAD.scan(sync=True), 2)
+            self.assertIn('TypeError', err.getvalue())
+        self.assertUDF('ptudf:bad', 1, _dbapi.INVALID_ALARM, _dbapi.READ_ALARM)
+        
+        # Now we write a valid numeric value.
+        # This causes UDF to be cleared.
+        self.table.BAD.value = 1
+        self.assertEqual(BAD.scan(sync=True), 2)
+        self.assertEqual(BAD.VAL, 1)
+        
+        # Now we write an invalid string value again.
+        # This does not cause UDF to be reset, but does raise an alarm.
+        self.table.BAD.value = 'also not a number'
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(BAD.scan(sync=True), 2)
+            self.assertIn('TypeError', err.getvalue())
+        self.assertUDF('ptudf:bad', 0, _dbapi.INVALID_ALARM, _dbapi.READ_ALARM)
 
     def test_output_never_set_stays_udf(self):
         # Processing an output record whose VAL was never set must not
         # clear UDF, however many times it is processed.
         for _ in range(2):
-            getRecord('ptudf:lo').scan(sync=True)
+            self.assertEqual(getRecord('ptudf:lo').scan(sync=True), 0)
             self.assertUDF('ptudf:lo', 1, _dbapi.INVALID_ALARM, _dbapi.UDF_ALARM)
 
 class TestRawDeprecated(IOCHelper):
@@ -562,7 +577,7 @@ class TestRawDeprecated(IOCHelper):
                             and "'raw'" in str(w.message) for w in caught))
 
         rec = getRecord('raw:bi')
-        rec.scan(sync=True)
+        self.assertEqual(rec.scan(sync=True), 0)
         with rec:
             # Still treated as not_raw: the VAL written by process() is
             # not overwritten by converting RVAL (0).
